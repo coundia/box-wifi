@@ -537,25 +537,47 @@ function renderMesh(box) {
       <div class="node"><strong>${esc(a.name)}</strong><span class="muted">${n} appareil${n > 1 ? 's' : ''} · ${esc(a.ip)}</span></div>`;
   }
   $('#mesh').innerHTML = html;
+  // Connexion TV d'Orange (pont sans internet, ex. « TVO ») : chaque port peut basculer entre internet et TV.
+  const tv = (box.portBinding || []).find((x) => x.mode === 'bridge' && !x.internet && /tv/i.test(x.name))
+    || (box.portBinding || []).find((x) => x.mode === 'bridge' && !x.internet);
   $('#ports').innerHTML = box.ports.map((p) => {
-    const b = p.boundTo && !p.boundTo.internet ? (box.portBinding || []).find((x) => x.wan === p.boundTo.wan) : null;
+    const onTv = !!(tv && tv.lans.includes(p.name));
     const who = box.clients.filter((c) => c.port === p.name && c.via !== 'repeater').map((c) => c.name || c.mac);
     const rep = box.mesh.agents.find((a) => a.port === p.name);
-    const free = b && {
-      type: 'portBind', params: { wan: b.wan, lans: b.lans.filter((n) => n !== p.name) },
+    const toInternet = tv && {
+      type: 'portBind', params: { wan: tv.wan, lans: tv.lans.filter((n) => n !== p.name) },
       label: `Rendre internet à ${p.name}`, okLabel: 'Rendre internet',
-      confirm: `${p.name} sera retiré de « ${b.name} » (TV d'Orange) et fonctionnera comme LAN2 et LAN3, avec internet.` +
+      confirm: `${p.name} sera retiré de « ${tv.name} » (TV d'Orange) et fonctionnera comme LAN2 et LAN3, avec internet.` +
         (who.length ? ` ${who.join(', ')} : si internet ne revient pas tout de suite, débrancher et rebrancher le câble.` : '') +
         " Un décodeur TV d'Orange ne marcherait plus sur ce port. Vous pourrez annuler.",
     };
-    return `<div class="port ${p.up ? 'up' : 'down'} ${b ? 'reserved' : ''}">
+    const toTv = tv && {
+      type: 'portBind', params: { wan: tv.wan, lans: [...tv.lans, p.name] },
+      label: `Réserver ${p.name} à la TV d'Orange`, okLabel: 'Réserver à la TV', danger: who.length > 0,
+      confirm: `${p.name} sera rattaché à « ${tv.name} » (TV d'Orange${tv.vlan ? `, VLAN ${tv.vlan}` : ''}) pour y brancher le décodeur TV. ` +
+        (who.length ? `Attention : ${who.join(', ')} ${who.length > 1 ? 'perdront' : 'perdra'} internet tant ${who.length > 1 ? "qu'ils resteront branchés" : "qu'il restera branché"} sur ce port. `
+          : 'Tout autre appareil branché sur ce port n\'aura plus internet. ') +
+        'Vous pourrez annuler.',
+    };
+    // Interrupteur Internet | TV : le côté actif est surligné, l'autre ouvre la confirmation.
+    let sw = '';
+    if (tv) {
+      const locked = rep ? 'Le répéteur est branché ici : ce port doit garder internet' : '';
+      sw = `<div class="seg" role="group" aria-label="Usage de ${esc(p.name)}">
+        <button type="button" class="${onTv ? '' : 'on'}" ${onTv ? actAttr(toInternet) : 'disabled'} title="${onTv ? 'Rendre internet à ce port' : 'Ce port a internet'}">Internet</button>
+        <button type="button" class="${onTv ? 'on tv' : ''}" ${onTv ? 'disabled' : locked ? `disabled title="${esc(locked)}"` : `${actAttr(toTv)} title="Réserver ce port au décodeur TV d'Orange"`}>TV</button>
+      </div>`;
+    }
+    return `<div class="port ${p.up ? 'up' : 'down'} ${onTv ? 'reserved' : ''}">
       <strong>${esc(p.name)}</strong>
       <span>${p.up ? `${p.speed >= 1000 ? `${p.speed / 1000} Gbit/s` : `${p.speed} Mbit/s`}` : 'non branché'}</span>
-      ${rep ? '<span class="muted">répéteur</span>' : who.length ? `<span class="muted">${esc(who.join(', '))}</span>` : ''}
-      ${b ? `<span class="port-tag" title="Port rattaché à la connexion « ${esc(b.name)} » : pas d'internet">réservé TV (${esc(b.name)})</span>
-             <button class="btn tiny ghost" ${actAttr(free)}>Rendre internet</button>` : '<span class="port-tag ok">internet</span>'}
+      ${rep ? '<span class="muted">répéteur</span>' : who.length ? `<span class="muted">${esc(who.join(', '))}</span>` : '<span class="muted">&nbsp;</span>'}
+      ${sw || (onTv ? '<span class="port-tag">réservé TV</span>' : '<span class="port-tag ok">internet</span>')}
     </div>`;
   }).join('');
+  $('#portsHelp').textContent = tv
+    ? `Internet : le port fonctionne normalement. TV : le port est réservé au décodeur TV d'Orange (connexion « ${tv.name} »), tout autre appareil branché dessus n'a pas internet.`
+    : '';
   const inet = box.internet;
   $('#devInfo').innerHTML = [
     ['Modèle', d?.model], ['Logiciel', d?.software], ['Matériel', d?.hardware], ['Date du logiciel', d?.firmwareDate],

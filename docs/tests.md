@@ -60,6 +60,7 @@ Résultat : 36 vérifications, toutes réussies.
 | 28/11/2026 15:12 | Blocage d'un téléphone de la maison depuis la page | vérifié par la box |
 | 28/11/2026 15:15 | Déblocage du même téléphone | vérifié par la box |
 | 28/11/2026 | LAN1 et LAN4 retirés de « TVO » (TV branchée sur LAN4 sans internet) | vérifié par relecture : les 4 ports suivent la connexion internet ; la TV reste joignable (ping 4 ms) |
+| 28/11/2026 | Test de l'interrupteur sur LAN1 (rien de branché) : LAN1 → TV, LAN3 → TV, puis annulation | LAN1 réservé puis rendu à internet, vérifié à chaque fois ; LAN3 refusé (répéteur) ; état final identique |
 
 ## 5. Interface
 

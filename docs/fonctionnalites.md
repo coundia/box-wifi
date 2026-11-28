@@ -52,8 +52,9 @@ La navigation se fait par une barre latérale. Chaque page a sa propre adresse (
   d'appareils de chaque côté.
 - Ports Ethernet LAN1 à LAN4 :
   - branché ou non, vitesse, appareil branché ;
-  - **« internet »** ou **« réservé TV »** quand le port est rattaché à la connexion TV d'Orange (« TVO »), qui n'a pas internet ;
-  - bouton **Rendre internet** pour les ports réservés.
+  - interrupteur **Internet | TV** sur chaque port. Le côté actif est en couleur (vert : internet ; orange : réservé au décodeur TV d'Orange, connexion « TVO »). Un clic sur l'autre côté ouvre la confirmation ;
+  - le côté **TV** est bloqué sur le port du répéteur (LAN3), qui doit garder internet ;
+  - la confirmation prévient si un appareil branché va perdre internet.
 - Fiche de la box : modèle, logiciel, matériel, date du logiciel, IP publique, passerelle, DNS.
 - Bouton **Redémarrer la box** (avec confirmation).
 
@@ -94,7 +95,8 @@ La navigation se fait par une barre latérale. Chaque page a sa propre adresse (
 | Désactiver « réseau » | Diagnostic | coupe un réseau WiFi peu utilisé |
 | Bloquer / Débloquer | Appareils, Blocages | contrôle parental « Ban Internet Access » |
 | Ajouter / Retirer | Filtre de sites | liste d'adresses du filtre |
-| Rendre internet à LANx | Diagnostic, Box et répéteur | retire le port de la connexion TV d'Orange : il a internet comme LAN2/LAN3 |
+| Rendre internet à LANx | Diagnostic | retire le port de la connexion TV d'Orange : il a internet comme LAN2/LAN3 |
+| Interrupteur Internet / TV | Box et répéteur (chaque port) | bascule le port entre internet et la connexion TV d'Orange (« TVO ») |
 | Redémarrer la box | Box et répéteur | redémarrage (3 à 5 min sans internet) |
 
 Chaque bouton passe par une confirmation qui dit qui sera coupé et combien de temps. Le

@@ -92,8 +92,11 @@ décodeur TV d'Orange. Un autre appareil branché sur ces ports obtenait une IP 
   « TVO ». Ils suivent alors la connexion internet, comme LAN2 et LAN3.
 - **Appliquée le 28/11/2026** (vérifiée par relecture) : LAN1 à LAN4 ont tous internet.
   Annulable depuis l'Historique.
-- Si un décodeur TV d'Orange est branché un jour, il faudra lui rendre un port : annuler, ou
-  rattacher seulement ce port à « TVO ».
+- Si un décodeur TV d'Orange est branché un jour, il faudra lui rendre un port : cliquer **TV**
+  sur l'interrupteur de ce port (page Box et répéteur).
+- L'interrupteur **Internet | TV** de chaque port envoie la liste complète des ports de « TVO »
+  avec ce port ajouté ou retiré (`portBind`). Le côté TV est désactivé sur le port du répéteur,
+  et le serveur le refuse aussi.
 - Orange peut modifier la configuration à distance (TR-069) : si LAN1/LAN4 perdent de nouveau
   internet, le diagnostic le signalera avec le bouton **Rendre internet**.
 
