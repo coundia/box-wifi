@@ -28,6 +28,8 @@ niveau : **Critique** (`bad`), **À corriger** (`warn`), **Conseil** (`info`), *
 | 11 | Émetteur bien plus proche sur le même canal | un réseau sur le canal du Mac capté au moins 12 dB plus fort que le point d'accès actuel | Conseil | — |
 | 12 | Répéteur relié en câble | liaison Ethernet | OK | — |
 | 12 | Répéteur trop loin | liaison WiFi et signal < −70 dBm | À corriger | — |
+| 14 | Appareil sans internet sur un port réservé à la TV | un appareil (hors répéteur) branché sur un port rattaché à une connexion sans internet (ex. « TVO ») | Critique | **Rendre internet à LANx** |
+| 14 | Ports réservés à la TV | ports rattachés à une connexion sans internet, rien de branché dessus | Conseil | **Rendre internet à LANx** |
 | 13 | 5 GHz dégagé | aucun voisin plus fort que −80 dBm dans la plage du canal 5 GHz (canal + 12 en 80 MHz) | OK | — |
 
 ## Choix du canal 2,4 GHz conseillé

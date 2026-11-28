@@ -537,8 +537,25 @@ function renderMesh(box) {
       <div class="node"><strong>${esc(a.name)}</strong><span class="muted">${n} appareil${n > 1 ? 's' : ''} · ${esc(a.ip)}</span></div>`;
   }
   $('#mesh').innerHTML = html;
-  $('#ports').innerHTML = box.ports.map((p) => `
-    <div class="port ${p.up ? 'up' : 'down'}"><strong>${esc(p.name)}</strong><span>${p.up ? `${p.speed >= 1000 ? `${p.speed / 1000} Gbit/s` : `${p.speed} Mbit/s`}` : 'non branché'}</span></div>`).join('');
+  $('#ports').innerHTML = box.ports.map((p) => {
+    const b = p.boundTo && !p.boundTo.internet ? (box.portBinding || []).find((x) => x.wan === p.boundTo.wan) : null;
+    const who = box.clients.filter((c) => c.port === p.name && c.via !== 'repeater').map((c) => c.name || c.mac);
+    const rep = box.mesh.agents.find((a) => a.port === p.name);
+    const free = b && {
+      type: 'portBind', params: { wan: b.wan, lans: b.lans.filter((n) => n !== p.name) },
+      label: `Rendre internet à ${p.name}`, okLabel: 'Rendre internet',
+      confirm: `${p.name} sera retiré de « ${b.name} » (TV d'Orange) et fonctionnera comme LAN2 et LAN3, avec internet.` +
+        (who.length ? ` ${who.join(', ')} : si internet ne revient pas tout de suite, débrancher et rebrancher le câble.` : '') +
+        " Un décodeur TV d'Orange ne marcherait plus sur ce port. Vous pourrez annuler.",
+    };
+    return `<div class="port ${p.up ? 'up' : 'down'} ${b ? 'reserved' : ''}">
+      <strong>${esc(p.name)}</strong>
+      <span>${p.up ? `${p.speed >= 1000 ? `${p.speed / 1000} Gbit/s` : `${p.speed} Mbit/s`}` : 'non branché'}</span>
+      ${rep ? '<span class="muted">répéteur</span>' : who.length ? `<span class="muted">${esc(who.join(', '))}</span>` : ''}
+      ${b ? `<span class="port-tag" title="Port rattaché à la connexion « ${esc(b.name)} » : pas d'internet">réservé TV (${esc(b.name)})</span>
+             <button class="btn tiny ghost" ${actAttr(free)}>Rendre internet</button>` : '<span class="port-tag ok">internet</span>'}
+    </div>`;
+  }).join('');
   const inet = box.internet;
   $('#devInfo').innerHTML = [
     ['Modèle', d?.model], ['Logiciel', d?.software], ['Matériel', d?.hardware], ['Date du logiciel', d?.firmwareDate],

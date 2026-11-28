@@ -30,6 +30,7 @@ Le format des requêtes est décrit dans [protocole-box.md](protocole-box.md#3-�
 | `pcDelete` | idem | `IF_ACTION=Delete` + fiche complète | fiche absente | `block` |
 | `urlAdd` | `filterCriteria` → `firewall_urlfilter_m.lua` | `OBJ_FWURL_ID._OBJ_InstID=-1`, `.Name`, `.Url` | adresse présente | `urlDelete` |
 | `urlDelete` | idem | `IF_ACTION=Delete` + les 3 champs | adresse absente | `urlAdd` |
+| `portBind` | `portBinding` → `portbinding_lua.lua` | `WANViewName`, `LANViewName` (liste complète des ports de la connexion) | liste relue identique | `portBind` vers l'ancienne liste |
 | `reboot` | `rebootAndReset` → `devmgr_restartmgr_lua.lua` | `IF_ACTION=Restart&Btn_restart=` | aucune (la box redémarre) | impossible |
 
 ## Garde-fous
@@ -44,6 +45,7 @@ Le format des requêtes est décrit dans [protocole-box.md](protocole-box.md#3-�
 | `pcDelete` | la fiche n'a **pas été créée par le tableau de bord** (ses fiches à vous ne sont jamais supprimées) ; adresse MAC différente |
 | `urlAdd` | adresse vide, avec espaces ou sans point ; plus de 128 caractères ; déjà dans la liste |
 | `urlDelete` | adresse introuvable ou changée entre-temps |
+| `portBind` | connexion ou port inconnu ; rattachement à une connexion **sans internet** du port du **répéteur** (LAN3) ou du réseau de **ce Mac** : ils perdraient internet |
 
 Aucune action n'envoie de mot de passe WiFi. `security` et `ssidEnable` n'envoient que les
 champs modifiés : la box garde le mot de passe en place.
@@ -79,6 +81,21 @@ IF_ACTION=Apply & Enable=1 & _InstID=<id ou -1> & ChildId=<mac> & Week=127 & Nam
 - **Nom limité à 10 caractères** par la box : au-delà, elle rejette la requête sans message
   d'erreur. Le nom est donc coupé à 10. Sans nom, c'est le domaine (sans `www.`) qui sert de nom.
 - Le filtre global (actif ou non, liste noire ou blanche) est affiché mais pas modifiable ici.
+
+## Ports réservés à la TV d'Orange
+
+La box rattachait **LAN1 et LAN4** à la connexion « TVO » (pont, VLAN 44), prévue pour le
+décodeur TV d'Orange. Un autre appareil branché sur ces ports obtenait une IP locale mais
+**pas internet**. C'est ce qui est arrivé à une TV Samsung branchée sur LAN4 le 28/11/2026.
+
+- Correction : `portBind { wan: 'DEV.BRIDGING.BR1.BRPORT15', lans: [] }` retire tous les ports de
+  « TVO ». Ils suivent alors la connexion internet, comme LAN2 et LAN3.
+- **Appliquée le 28/11/2026** (vérifiée par relecture) : LAN1 à LAN4 ont tous internet.
+  Annulable depuis l'Historique.
+- Si un décodeur TV d'Orange est branché un jour, il faudra lui rendre un port : annuler, ou
+  rattacher seulement ce port à « TVO ».
+- Orange peut modifier la configuration à distance (TR-069) : si LAN1/LAN4 perdent de nouveau
+  internet, le diagnostic le signalera avec le bouton **Rendre internet**.
 
 ## Historique (`historique.json`)
 

@@ -50,7 +50,10 @@ La navigation se fait par une barre latérale. Chaque page a sa propre adresse (
 ### Box et répéteur (`#/box`)
 - Réseau maillé : box → liaison (câble 1 Gbit/s ou WiFi + signal) → répéteur, avec le nombre
   d'appareils de chaque côté.
-- Ports Ethernet LAN1 à LAN4 : branché ou non, vitesse.
+- Ports Ethernet LAN1 à LAN4 :
+  - branché ou non, vitesse, appareil branché ;
+  - **« internet »** ou **« réservé TV »** quand le port est rattaché à la connexion TV d'Orange (« TVO »), qui n'a pas internet ;
+  - bouton **Rendre internet** pour les ports réservés.
 - Fiche de la box : modèle, logiciel, matériel, date du logiciel, IP publique, passerelle, DNS.
 - Bouton **Redémarrer la box** (avec confirmation).
 
@@ -91,6 +94,7 @@ La navigation se fait par une barre latérale. Chaque page a sa propre adresse (
 | Désactiver « réseau » | Diagnostic | coupe un réseau WiFi peu utilisé |
 | Bloquer / Débloquer | Appareils, Blocages | contrôle parental « Ban Internet Access » |
 | Ajouter / Retirer | Filtre de sites | liste d'adresses du filtre |
+| Rendre internet à LANx | Diagnostic, Box et répéteur | retire le port de la connexion TV d'Orange : il a internet comme LAN2/LAN3 |
 | Redémarrer la box | Box et répéteur | redémarrage (3 à 5 min sans internet) |
 
 Chaque bouton passe par une confirmation qui dit qui sera coupé et combien de temps. Le

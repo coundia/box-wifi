@@ -69,6 +69,7 @@ Quand le diagnostic trouve un problème qui se règle sur la box, il propose un 
 | **Passer en canal N** | 2,4 GHz en canal fixe N, largeur 20 MHz (aussi réglable à la main dans la page WiFi) |
 | **Passer en WPA2-AES** | sécurité du réseau en WPA2 + AES, même nom et même mot de passe |
 | **Désactiver « réseau »** | coupe un réseau WiFi peu utilisé (refusé pour celui de ce Mac) |
+| **Rendre internet à LANx** | retire un port de la connexion TV d'Orange (« TVO ») : il a internet comme LAN2/LAN3 |
 | **Redémarrer la box** | dans la page « Box et répéteur » ou si la box est saturée |
 
 ## Bloquer un appareil

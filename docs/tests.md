@@ -45,7 +45,13 @@ enregistre les requêtes. Ils ont vérifié :
 - **refus** : canal 99, radio inconnue, mode de sécurité inconnu, restauration vers un réseau
   ouvert, action inconnue, double annulation.
 
-Résultat : 27 vérifications, toutes réussies.
+- **association des ports** :
+  - retrait de LAN1 et LAN4 de « TVO », puis annulation ;
+  - retrait de LAN4 seul ;
+  - refus de rattacher LAN3 (répéteur) ou le réseau de ce Mac à « TVO », **sans aucun envoi** ;
+  - refus pour une connexion inconnue, un port inconnu ou une liste absente.
+
+Résultat : 36 vérifications, toutes réussies.
 
 ## 4. Utilisé pour de vrai
 
@@ -53,6 +59,7 @@ Résultat : 27 vérifications, toutes réussies.
 |---|---|---|
 | 28/11/2026 15:12 | Blocage d'un téléphone de la maison depuis la page | vérifié par la box |
 | 28/11/2026 15:15 | Déblocage du même téléphone | vérifié par la box |
+| 28/11/2026 | LAN1 et LAN4 retirés de « TVO » (TV branchée sur LAN4 sans internet) | vérifié par relecture : les 4 ports suivent la connexion internet ; la TV reste joignable (ping 4 ms) |
 
 ## 5. Interface
 

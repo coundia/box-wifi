@@ -84,6 +84,7 @@ Le WAN utilise un objet `ID_WAN_COMFIG` (sans `OBJ_`). Le filtre de sites préfi
 | `parentCtrl` | `firewall_parentctrl_lua.lua` | fiches du contrôle parental |
 | `filterCriteria` | `firewall_filterglobal_lua.lua` | filtres MAC/URL activés, mode |
 | `filterCriteria` | `firewall_urlfilter_m.lua` | liste du filtre de sites |
+| `portBinding` | `portbinding_lua.lua` | association ports ↔ connexions (`OBJ_PORT_BINDING_ID`) et noms des ports (`OBJ_WANLAN_ID`) |
 
 **Jamais lu** : `wlan_wlansssidconf_lua.lua` en GET. Cette page renvoie les **mots de passe
 WiFi en clair** (`KeyPassphrase`, `WEPKey`). Les SSID et leur sécurité sont pris ailleurs.
@@ -101,6 +102,16 @@ WiFi en clair** (`KeyPassphrase`, `WEPKey`). Les SSID et leur sécurité sont pr
 | Contrôle parental `Week` | masque de 7 bits, dimanche → samedi ; `127` = tous les jours |
 | `UrlFilterTarget` | `0` liste noire, `1` liste blanche |
 | `CpuUsage3/4` | toujours 0 : la box n'a que 2 cœurs |
+| Association des ports | une fiche par connexion : `WANViewName` (ex. `DEV.BRIDGING.BR1.BRPORT15` = « TVO ») et `LANViewName`, la liste des ports rattachés, séparés par des virgules (`DEV.BRIDGING.BR1.BRPORT2` = LAN1, `…BRPORT5` = LAN4, `…BRPORT6..12` = SSID1..7). Un port absent de toutes les fiches suit la connexion internet par défaut |
+
+### Connexions WAN de cette box
+
+| Nom | Type | VLAN | Rôle |
+|---|---|---|---|
+| `Orange-internet_IPv4` | routée, NAT | 35 | internet (+ gestion à distance TR-069) |
+| `VoIP` | routée | 51 | téléphone |
+| `TVO` | **pont** | 44 | TV d'Orange : réservée au décodeur. À l'origine, LAN1 et LAN4 y étaient rattachés, et tout autre appareil branché sur ces ports n'avait pas internet |
+| `Orange-internet_IPv6` | routée | | désactivée |
 
 Les noms d'appareils de la topologie sont parfois des adresses MAC. Le client complète alors avec
 la liste DHCP et la liste LAN.
@@ -129,6 +140,7 @@ Variantes :
 | Créer une fiche | `IF_ACTION=Apply&_InstID=-1&…` (ou `OBJ_X._OBJ_InstID=-1` pour les pages `_m.lua`) |
 | Supprimer | `IF_ACTION=Delete&_InstID=<id>&…tous les champs de la fiche…` |
 | Redémarrer | `IF_ACTION=Restart&Btn_restart=` |
+| Ports d'une connexion | `IF_ACTION=Apply&WANViewName=<connexion>&LANViewName=<id1>,<id2>,` (vide = aucun port ; virgule finale comme l'interface officielle) |
 
 - **Envoi partiel accepté** : seuls les champs envoyés changent. L'interface officielle le fait
   elle-même pour ses interrupteurs (`IF_ACTION=Apply&Enable=0&_InstID=…`). C'est ce qui permet de
@@ -146,4 +158,5 @@ Variantes :
 | Toutes les vues renvoient une page « 404 Not Found » de 1,6 Ko | pas connecté (session fermée ou refusée) |
 | Connexion « réussie » mais menu réduit | session non ouverte (connexions trop rapprochées ou autre session) |
 | `EHOSTUNREACH` passager | coupure WiFi du Mac, fréquente sur le 2,4 GHz encombré |
+| Appareil branché sur LAN1 ou LAN4 : réseau local OK, pas d'internet | ports rattachés à la connexion « TVO » (pont TV d'Orange). L'appareil obtient une IP locale et répond au ping, mais son trafic internet part vers le réseau TV |
 | Lecture lente | poignée de main TLS de 0,3 s, pages lourdes, processeur faible : d'où la connexion gardée ouverte, le cache et la lecture en arrière-plan |
