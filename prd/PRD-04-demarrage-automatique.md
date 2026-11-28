@@ -37,9 +37,10 @@ Lancer le serveur automatiquement à l'ouverture de session macOS, et pouvoir le
 
 ## Conception technique
 
-- Scripts `scripts/auto-on.sh`, `scripts/auto-off.sh`, `scripts/auto-etat.sh` (zsh) :
-  - trouver `node` via `command -v node` (Homebrew : `/opt/homebrew/bin/node`), avec arrêt et
-    message clair s'il est absent ;
+- Scripts `scripts/auto-on.sh`, `scripts/auto-off.sh`, `scripts/auto-etat.sh`, qui **réutilisent
+  `scripts/_common.sh`** (déjà en place avec `start.sh`, `stop.sh`, etc.) :
+  - trouver `node` avec `trouver_node` (déjà écrit : PATH puis `/opt/homebrew/bin`, `/usr/local/bin`),
+    avec arrêt et message clair s'il est absent ;
   - générer le `.plist` (heredoc) avec les chemins **absolus** ; échapper les espaces du chemin
     du projet ;
   - charger : `launchctl bootstrap gui/$(id -u) <plist>` (et `bootout` pour décharger). Ignorer

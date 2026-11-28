@@ -104,7 +104,11 @@ changement est ensuite vérifié par relecture de la box et noté dans l'histori
 
 ## Lancer et installer
 
-- `npm start` ou double-clic sur `Box WiFi.command`, qui ouvre le navigateur.
+- `npm start` ou double-clic sur `Box WiFi.command`, qui ouvre le navigateur (le serveur reste au
+  premier plan).
+- **Scripts de `scripts/`** pour le faire tourner en arrière-plan : `start.sh`, `stop.sh`,
+  `restart.sh`, `status.sh`, `logs.sh`, `open.sh` (aussi `npm run start:bg`, `npm stop`,
+  `npm restart`, `npm run status`, `npm run logs`). Détails dans le [README](../README.md#scripts--lancer-arrêter-surveiller).
 - Installable comme application dans Brave ou Chrome (manifeste + service worker) : elle
   s'ouvre alors dans sa propre fenêtre. Le serveur doit tourner.
 - Aucune dépendance : Node.js 21 ou plus récent suffit.

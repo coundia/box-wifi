@@ -3,3 +3,4 @@ historique.json
 node_modules/
 .DS_Store
 .idea/
+data/

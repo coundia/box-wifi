@@ -60,5 +60,6 @@ Rien d'autre : pas de télémétrie, pas de police de caractères ni de script e
 |---|---|---|
 | `.env` | adresse, identifiant et mot de passe de la box | non |
 | `historique.json` | modifications faites (adresses MAC et noms d'appareils) | non |
+| `data/serveur.pid`, `data/serveur.log` | PID et journal du serveur lancé par `scripts/start.sh` (messages de démarrage et erreurs, jamais de mot de passe) | non |
 
 L'historique des débits et des pings reste en mémoire et disparaît à l'arrêt du serveur.

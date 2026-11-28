@@ -23,6 +23,25 @@ npm start
 
 Puis ouvrir <http://localhost:8686>. Node.js 21 ou plus récent est nécessaire, sans autre dépendance.
 
+### Scripts : lancer, arrêter, surveiller
+
+`npm start` garde le serveur au premier plan : fermer le terminal l'arrête. Pour le laisser
+tourner **en arrière-plan** et le piloter, utiliser les scripts de [`scripts/`](scripts) :
+
+| Script | Commande npm | Effet |
+|---|---|---|
+| `scripts/start.sh [--open] [--fg]` | `npm run start:bg` | lance le serveur en arrière-plan (`--open` ouvre le navigateur, `--fg` reste au premier plan) |
+| `scripts/stop.sh` | `npm stop` | arrête le serveur et **libère la session de la box** (interface officielle utilisable) |
+| `scripts/restart.sh [--open]` | `npm restart` | arrêt puis démarrage |
+| `scripts/status.sh` | `npm run status` | en marche ou arrêté, PID, adresse, durée (code de sortie 3 si arrêté) |
+| `scripts/logs.sh [-n N] [-f]` | `npm run logs -- -f` | affiche ou suit le journal `data/serveur.log` |
+| `scripts/open.sh` | `npm run open` | ouvre le tableau de bord, en lançant le serveur au besoin |
+
+- Chaque script a une aide : `scripts/start.sh --help`.
+- Ils reconnaissent aussi un serveur lancé à la main (`npm start`, `Box WiFi.command`).
+- Ils ne touchent **jamais** à un autre programme qui utiliserait le même port.
+- Le PID et le journal sont dans `data/` (ignoré par git). Le journal est tourné au-delà de 1 Mo.
+
 **En faire une app de bureau** : dans Brave ou Chrome, ouvrir <http://localhost:8686>, puis
 menu ⋮ › *Caster, enregistrer et partager* › *Installer la page en tant qu'application*
 (ou l'icône d'installation dans la barre d'adresse). L'app s'ouvre alors dans sa propre fenêtre

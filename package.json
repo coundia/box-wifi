@@ -7,6 +7,12 @@
   "engines": { "node": ">=21" },
   "scripts": {
     "start": "node server.mjs --open",
-    "serve": "node server.mjs"
+    "serve": "node server.mjs",
+    "start:bg": "bash scripts/start.sh --open",
+    "stop": "bash scripts/stop.sh",
+    "restart": "bash scripts/restart.sh",
+    "status": "bash scripts/status.sh || true",
+    "logs": "bash scripts/logs.sh",
+    "open": "bash scripts/open.sh"
   }
 }

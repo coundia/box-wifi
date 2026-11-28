@@ -30,6 +30,7 @@ La page ne parle jamais directement à la box. Seul le serveur a le mot de passe
 | `public/app.js` | ~700 | Navigation, affichage, boutons, appels à l'API |
 | `public/style.css` | ~370 | Mise en page, thèmes clair et sombre, version mobile |
 | `public/manifest.webmanifest`, `sw.js`, icônes | | Installation comme application |
+| `scripts/*.sh` | ~450 | Lancer, arrêter, relancer, surveiller le serveur (`_common.sh` : recherche de Node, du port et du processus, avec vérification que le processus est bien `node server.mjs` de ce dossier) |
 
 Pas de framework ni de dépendance npm : uniquement les modules intégrés de Node
 (`https`, `http`, `crypto`, `child_process`, `fs`, `os`) et du JavaScript standard côté page.

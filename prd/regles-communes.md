@@ -29,7 +29,7 @@ chose à améliorer, note-le dans `docs/reste-a-faire.md`, sans le faire.
 | Écritures signées | toujours `router.post(vue, point, champs)`, qui ouvre la vue, ajoute le jeton et la signature `Check` |
 | **Mots de passe WiFi** | ne jamais lire `wlan_wlansssidconf_lua.lua` en GET. Si un PRD l'exige, passer par une lecture « nettoyée » qui supprime `KeyPassphrase`, `WEPKey*`, `*Secret*`, `*Password*` **avant** le cache (voir PRD-16) |
 | Pas d'envoi de mot de passe | les modifications partielles suffisent (seuls les champs envoyés changent) |
-| Données locales hors git | tout nouveau fichier de données va dans `data/` (à ajouter au `.gitignore`), jamais dans `public/` |
+| Données locales hors git | tout nouveau fichier de données va dans `data/` (déjà ignoré par git), jamais dans `public/` |
 | Pas de réseau extérieur nouveau | sauf si le PRD le prévoit explicitement (et le dire dans `docs/securite.md`) |
 
 ## 3. Modifier la box : le schéma obligatoire
@@ -59,8 +59,8 @@ Puis :
 Quand un PRD dit « Découverte », procède ainsi, **serveur arrêté** (une seule session) :
 
 ```bash
-# arrêter le serveur du tableau de bord
-kill -TERM $(lsof -ti tcp:8686 -sTCP:LISTEN)
+# arrêter le serveur du tableau de bord (libère aussi la session de la box)
+scripts/stop.sh
 ```
 
 Script jetable (dans un dossier temporaire, pas dans le dépôt) :
@@ -128,7 +128,8 @@ Ordre obligatoire :
    ```
    (`preferredColorScheme=0` et `--force-dark-mode` pour le sombre). Pour le mobile, mettre la
    page dans une `<iframe>` de 400 px : Chrome impose une largeur minimale d'environ 500 px.
-6. Relancer le serveur à la fin.
+6. Relancer le serveur à la fin : `scripts/start.sh` (ou `scripts/restart.sh` pour prendre en compte
+   du code modifié). `scripts/status.sh` indique s'il tourne.
 
 ## 6. Définition de « terminé »
 
