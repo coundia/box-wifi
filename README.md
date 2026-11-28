@@ -7,6 +7,11 @@ le réseau et comment le corriger.
 Il remplace la lecture de l'interface officielle (lente) : le serveur garde une seule session
 ouverte avec la box, relit les données en arrière-plan et la page s'affiche immédiatement.
 
+## Documentation
+
+Tout est détaillé dans [`docs/`](docs/README.md) : fonctionnalités, démarche, architecture,
+protocole de la box, diagnostic, modifications, sécurité, tests et ce qui reste à faire.
+
 ## Lancer
 
 Double-cliquer sur **`Box WiFi.command`**, ou dans un terminal :
@@ -21,6 +26,28 @@ Puis ouvrir <http://localhost:8686>. Node.js 21 ou plus récent est nécessaire,
 menu ⋮ › *Caster, enregistrer et partager* › *Installer la page en tant qu'application*
 (ou l'icône d'installation dans la barre d'adresse). L'app s'ouvre alors dans sa propre fenêtre
 et apparaît dans le Launchpad. Le serveur doit tourner pour qu'elle affiche des données.
+
+## Pages
+
+La barre latérale donne accès à chaque partie (adresse `#/nom` dans l'URL, pratique en favori) :
+
+| Groupe | Page | Contenu |
+|---|---|---|
+| Réseau | **Vue d'ensemble** | état général, chiffres clés, problèmes à corriger en priorité |
+| | **Diagnostic** | tous les constats avec explications et boutons de correction |
+| | **WiFi** | radios 2,4 / 5 GHz, réseaux diffusés, choix du canal, carte des canaux voisins |
+| | **Appareils** | tout ce qui est connecté (filtres : bande, câble, bloqués) |
+| | **Box et répéteur** | réseau maillé, ports Ethernet, informations et redémarrage de la box |
+| Contrôle | **Blocages** | bloquer un appareil, fiches de blocage enregistrées dans la box |
+| | **Filtre de sites** | sites interdits (ou autorisés) pour tout le réseau |
+| Outils | **Mesures** | test de débit et historique, temps de réponse de la box et d'internet |
+| | **Historique** | modifications faites depuis le tableau de bord, avec annulation |
+
+Les pastilles de la barre latérale indiquent le nombre de problèmes, d'appareils, de blocages
+actifs et de sites filtrés. Sur un écran étroit, la barre latérale devient une barre en haut.
+
+Pour ajouter une page : un lien `data-page` dans `<nav>`, une `<section class="page" data-page>`
+dans `public/index.html`, et son titre dans `PAGES` (`public/app.js`).
 
 ## Configuration
 
@@ -39,10 +66,10 @@ Quand le diagnostic trouve un problème qui se règle sur la box, il propose un 
 
 | Bouton | Ce que la box fait |
 |---|---|
-| **Passer en canal N** | 2,4 GHz en canal fixe N, largeur 20 MHz (aussi réglable à la main dans la carte WiFi) |
+| **Passer en canal N** | 2,4 GHz en canal fixe N, largeur 20 MHz (aussi réglable à la main dans la page WiFi) |
 | **Passer en WPA2-AES** | sécurité du réseau en WPA2 + AES, même nom et même mot de passe |
 | **Désactiver « réseau »** | coupe un réseau WiFi peu utilisé (refusé pour celui de ce Mac) |
-| **Redémarrer la box** | dans la carte « Réseau maillé » ou si la box est saturée |
+| **Redémarrer la box** | dans la page « Box et répéteur » ou si la box est saturée |
 
 ## Bloquer un appareil
 
@@ -56,6 +83,12 @@ Le blocage utilise le contrôle parental de la box (« Ban Internet Access », t
   des appareils absents, pour les rebloquer d'un clic.
 - Impossible de bloquer ce Mac ou le répéteur depuis le tableau de bord.
 - Limite : un téléphone qui change d'adresse MAC privée échappe au blocage.
+
+## Filtre de sites
+
+La page **Filtre de sites** affiche la liste d'adresses de la box (mode liste noire ou blanche,
+actif ou non) et permet d'ajouter ou de retirer une adresse. La box limite le nom de chaque
+entrée à 10 caractères ; au-delà elle refuse l'ajout, d'où la coupe automatique.
 
 Chaque modification demande une confirmation qui explique l'impact. Le tableau de bord relit
 ensuite la box pour vérifier qu'elle a bien appliqué le changement. Tout est noté dans
@@ -83,6 +116,6 @@ et la signature RSA que la box exige.
 | `lib/box.mjs` | Lecture et mise en forme : fibre, radios, SSID, appareils, répéteur, ports |
 | `lib/local.mjs` | Ping continu, scan WiFi macOS, test de débit |
 | `lib/diagnose.mjs` | Règles de diagnostic et corrections proposées |
-| `lib/actions.mjs` | Modifications (canal, sécurité, réseau, blocage, redémarrage), vérification, historique, annulation |
+| `lib/actions.mjs` | Modifications (canal, sécurité, réseau, blocage, filtre de sites, redémarrage), vérification, historique, annulation |
 | `server.mjs` | Serveur HTTP local + API `/api/state` |
 | `public/` | Interface web (installable comme application) |

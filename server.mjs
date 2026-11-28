@@ -35,6 +35,7 @@ refreshScan();
 setInterval(refreshScan, 60_000).unref();
 
 let lastSpeed = null;
+const speedHistory = []; // derniers tests (en mémoire, 10 au plus)
 
 // Lecture de la box en arrière-plan : la page reçoit toujours la dernière lecture
 // tout de suite, au lieu d'attendre le routeur (lent) à chaque fois.
@@ -112,6 +113,7 @@ async function state(force = false) {
     myIPs,
     findings,
     speed: lastSpeed,
+    speedHistory,
     history: actions.recent(),
     busy: actions.busy,
   };
@@ -169,6 +171,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.url.startsWith('/api/speedtest') && req.method === 'POST') {
       lastSpeed = await speedTest();
+      speedHistory.unshift(lastSpeed);
+      speedHistory.length = Math.min(speedHistory.length, 10);
       return sendJson(res, 200, lastSpeed);
     }
     if (req.url.startsWith('/api/')) return sendJson(res, 404, { error: 'inconnu' });

@@ -24,6 +24,34 @@ let filter = 'all';
 let loading = false;
 let chanChoice = null; // canal choisi dans le sélecteur mais pas encore appliqué
 
+// --- Navigation (barre latérale) : une page par adresse #/…
+const PAGES = {
+  overview: ['Vue d\'ensemble', 'État de la box, de la fibre et du WiFi en un coup d\'œil.'],
+  diagnostic: ['Diagnostic', 'Ce qui ralentit votre réseau, du plus grave au moins grave, avec la façon de corriger.'],
+  wifi: ['WiFi', 'Radios 2,4 et 5 GHz, réseaux diffusés et canaux voisins.'],
+  appareils: ['Appareils', 'Tout ce qui est connecté à la box et au répéteur.'],
+  box: ['Box et répéteur', 'Réseau maillé, ports Ethernet et informations de la box.'],
+  blocages: ['Blocages', 'Couper internet à un appareil, et retrouver les blocages enregistrés.'],
+  sites: ['Filtre de sites', 'Sites interdits (ou autorisés) pour tout le réseau.'],
+  mesures: ['Mesures', 'Débit internet et temps de réponse mesurés depuis ce Mac.'],
+  historique: ['Historique', 'Modifications faites depuis ce tableau de bord, avec annulation.'],
+};
+const pageFromHash = () => {
+  const p = location.hash.replace(/^#\/?/, '').split('?')[0];
+  return PAGES[p] ? p : 'overview';
+};
+function showPage() {
+  const page = pageFromHash();
+  document.querySelectorAll('.page').forEach((el) => (el.hidden = el.dataset.page !== page));
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === page));
+  $('#pageTitle').textContent = PAGES[page][0];
+  $('#pageSub').textContent = PAGES[page][1];
+  document.title = `${PAGES[page][0]} · Box WiFi`;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', showPage);
+showPage();
+
 async function load(force = false) {
   if (loading) return;
   loading = true;
@@ -63,12 +91,17 @@ function render() {
   renderVerdict(s);
   renderKpis(s);
   renderFindings(s.findings);
+  renderTopFindings(s.findings);
   renderHistory(s.history);
+  renderMeasures(s);
+  renderNavBadges(s);
   if (box) {
     renderRadios(box);
     renderChanMap(s);
     renderMesh(box);
     renderClients(s);
+    renderBlockPicker(s);
+    renderSites(box);
   }
   $('#footer').textContent =
     `Box ${s.router.host} lue en ${nf(s.tookMs / 1000, 1)} s · ${s.router.requests} requêtes envoyées à la box depuis le lancement. ` +
@@ -94,7 +127,7 @@ function renderVerdict(s) {
   el.classList.add(issues.some((f) => f.level === 'bad') ? 'bad' : 'warn');
   const n = issues.length;
   $('#verdictTitle').textContent = `${n} point${n > 1 ? 's' : ''} ralenti${n > 1 ? 'ssent' : 't'} votre réseau`;
-  $('#verdictText').innerHTML = `Le plus important : <strong>${esc(issues[0].title)}</strong>. Les corrections sont détaillées dans le diagnostic ci-dessous.`;
+  $('#verdictText').innerHTML = `Le plus important : <strong>${esc(issues[0].title)}</strong>. Les corrections sont détaillées dans le <a class="textlink" href="#/diagnostic">diagnostic</a>.`;
 }
 
 function kpi(id, level) {
@@ -243,9 +276,84 @@ function renderRadios(box) {
   }).join('');
 }
 
+// --- Pages ajoutées avec la barre latérale
+function renderNavBadges(s) {
+  const issues = s.findings.filter((f) => f.level === 'bad' || f.level === 'warn');
+  const d = $('#navDiag');
+  d.textContent = issues.length || '';
+  d.className = `badge-nav ${issues.some((f) => f.level === 'bad') ? 'bad' : issues.length ? 'warn' : ''}`;
+  $('#navDevices').textContent = s.box?.clients.length ?? '';
+  const blocked = (s.box?.access || []).filter((r) => r.enabled).length;
+  $('#navBlocked').textContent = blocked || '';
+  $('#navSites').textContent = s.box?.urlFilter?.entries.length || '';
+  $('#navHistory').textContent = s.history?.length || '';
+}
+
+function renderTopFindings(findings) {
+  const top = findings.filter((f) => f.level !== 'ok').slice(0, 4);
+  $('#topFindings').innerHTML = top.length
+    ? top.map((f) => `<li class="${f.level}"><span class="tag">${LEVEL[f.level]}</span><strong>${esc(f.title)}</strong>${f.action ? `<button class="btn tiny ${f.action.type === 'reboot' ? 'danger' : ''}" ${actAttr({ ...f.action, title: f.title })}>${esc(f.action.label)}</button>` : ''}</li>`).join('')
+    : '<li class="muted">Rien à corriger : tout va bien.</li>';
+}
+
+function renderBlockPicker(s) {
+  const sel = $('#blockPick');
+  if (document.activeElement === sel) return; // ne pas changer la liste pendant qu'on choisit
+  const me = new Set(s.myIPs);
+  const keep = sel.value;
+  const list = s.box.clients.filter((c) => !c.blocked && !me.has(c.ip))
+    .sort((a, b) => (a.name || 'zzz').localeCompare(b.name || 'zzz'));
+  sel.innerHTML = list.length
+    ? list.map((c) => `<option value="${esc(c.mac)}">${esc(c.name || (c.privateMac ? 'Appareil sans nom' : 'Inconnu'))} · ${esc(c.ip || c.mac)} · ${bandLabel(c.link)}</option>`).join('')
+    : '<option value="">Aucun appareil à bloquer</option>';
+  if (list.some((c) => c.mac === keep)) sel.value = keep;
+  $('#blockPickBtn').disabled = !list.length;
+}
+
+function renderSites(box) {
+  const f = box.urlFilter;
+  if (!f) {
+    $('#urlStatus').textContent = 'Filtre de sites illisible pour le moment.';
+    return;
+  }
+  $('#urlStatus').innerHTML = `Filtre de la box : <strong style="color:var(${f.enabled ? '--ok' : '--muted'})">${f.enabled ? 'actif' : 'désactivé'}</strong>, mode <strong>${f.mode === 'white' ? 'liste blanche (seuls ces sites sont autorisés)' : 'liste noire (ces sites sont interdits)'}</strong>. S'applique à tous les appareils du réseau. Le nom est limité à 10 caractères par la box.`;
+  $('#urlCount').textContent = `(${f.entries.length})`;
+  $('#urlList').innerHTML = f.entries.length
+    ? f.entries.map((e) => `<li><span><code>${esc(e.url)}</code><span class="muted">${esc(e.name)}</span></span>
+        <button class="btn tiny ghost" ${actAttr({
+          type: 'urlDelete', params: { id: e.id, url: e.url }, label: `Retirer ${e.url}`, okLabel: 'Retirer',
+          confirm: `« ${e.url} » sera retiré de la liste de la box${f.mode === 'black' && f.enabled ? ' : les appareils pourront de nouveau ouvrir ce site' : ''}. Vous pourrez annuler depuis l'historique.`,
+        })}>Retirer</button></li>`).join('')
+    : '<li class="muted">La liste est vide.</li>';
+}
+
+function renderMeasures(s) {
+  const sp = s.speed;
+  if (!speedRunning) {
+    $('#speedNow').innerHTML = sp?.downloadMbps
+      ? `<div><b>${nf(sp.downloadMbps, 1)}<small>Mbit/s</small></b><span>réception</span></div>
+         <div><b>${nf(sp.uploadMbps, 1)}<small>Mbit/s</small></b><span>envoi</span></div>
+         <div><b style="font-size:18px;line-height:2.4">${ago(sp.at)}</b><span>dernier test</span></div>`
+      : `<span class="muted">${sp?.error ? esc(sp.error) : 'Aucun test encore. Le test télécharge puis envoie des données pendant environ 15 s.'}</span>`;
+  }
+  const when = (t) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const hist = (s.speedHistory || []).filter((x) => x.downloadMbps);
+  $('#speedHistory').innerHTML = hist.length
+    ? hist.map((x) => `<li><span class="muted">${when(x.at)}</span><span>↓ ${nf(x.downloadMbps, 1)} · ↑ ${nf(x.uploadMbps, 1)} Mbit/s</span></li>`).join('')
+    : '<li class="muted">—</li>';
+  for (const [id, p] of [['#latBox', s.ping.box], ['#latNet', s.ping.internet]]) {
+    const el = $(id);
+    spark($('svg', el), p?.series || []);
+    $('dl', el).innerHTML = p?.avg != null
+      ? [['Moyenne', `${nf(p.avg)} ms`], ['Min / max', `${nf(p.min)} / ${nf(p.max)} ms`], ['90 % des réponses sous', `${nf(p.p90)} ms`], ['Variation', `${nf(p.jitter)} ms`], ['Pertes', `${nf(p.loss * 100)} %`]]
+          .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
+      : '<dt>mesure en cours…</dt><dd></dd>';
+  }
+}
+
 function renderHistory(list) {
-  const box = $('#historyBox');
-  box.hidden = !list?.length;
+  $('#historyEmpty').hidden = !!list?.length;
+  $('#history').innerHTML = '';
   if (!list?.length) return;
   const when = (t) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   $('#history').innerHTML = list.map((e) => {
@@ -450,7 +558,7 @@ function quality(rssi) {
 function renderClients(s) {
   const me = new Set(s.myIPs);
   const list = s.box.clients
-    .filter((c) => filter === 'all' || c.link === filter)
+    .filter((c) => filter === 'all' || (filter === 'blocked' ? c.blocked : c.link === filter))
     .sort((a, b) => (me.has(b.ip) - me.has(a.ip)) || ((a.link === 'cable') - (b.link === 'cable')) || ((b.rssi ?? -200) - (a.rssi ?? -200)));
   $('#clientCount').textContent = `(${s.box.clients.length})`;
   $('#clientRows').innerHTML = list.map((c) => {
@@ -497,7 +605,10 @@ const MODE = { ban: 'internet coupé', urlBlack: 'sites interdits', urlWhite: 's
 
 function renderAccess(box) {
   const list = [...(box.access || [])].sort((a, b) => (b.enabled - a.enabled) || (b.online - a.online) || a.name.localeCompare(b.name));
-  $('#accessBox').hidden = !list.length;
+  if (!list.length) {
+    $('#access').innerHTML = '<li class="muted">Aucun blocage enregistré dans la box.</li>';
+    return;
+  }
   const me = box.clients.find((c) => c.ip && state.myIPs.includes(c.ip));
   $('#access').innerHTML = list.map((r) => {
     const simple = r.mode === 'ban' && r.allDay;
@@ -526,21 +637,65 @@ $('#filters').addEventListener('click', (e) => {
   document.querySelectorAll('#filters .chip').forEach((x) => x.classList.toggle('on', x === b));
   if (state?.box) renderClients(state);
 });
-$('#speedBtn').addEventListener('click', async () => {
-  const btn = $('#speedBtn');
-  btn.disabled = true;
-  btn.textContent = 'Test en cours…';
+let speedRunning = false;
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('[data-speedtest]') || speedRunning) return;
+  speedRunning = true;
+  const btns = document.querySelectorAll('[data-speedtest]');
+  btns.forEach((b) => { b.disabled = true; b.textContent = 'Test en cours…'; });
   $('#kSpeed p').textContent = 'Téléchargement puis envoi, environ 15 s.';
+  $('#speedNow').innerHTML = '<span class="muted"><span class="spinner"></span>Téléchargement puis envoi, environ 15 s…</span>';
   try {
     const r = await fetch('/api/speedtest', { method: 'POST' });
     const res = await r.json();
-    if (state) { state.speed = res; renderKpis(state); }
-  } catch (e) {
-    $('#kSpeed p').textContent = `Échec du test : ${e.message}`;
+    if (state) {
+      state.speed = res;
+      state.speedHistory = [res, ...(state.speedHistory || [])].slice(0, 10);
+      renderKpis(state);
+      renderMeasures(state);
+    }
+  } catch (err) {
+    $('#kSpeed p').textContent = `Échec du test : ${err.message}`;
+    $('#speedNow').textContent = `Échec du test : ${err.message}`;
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Relancer le test';
+    speedRunning = false;
+    btns.forEach((b) => { b.disabled = false; b.textContent = 'Relancer le test'; });
   }
+});
+
+// Sélecteur « Bloquer un appareil connecté »
+$('#blockPickBtn').addEventListener('click', () => {
+  const sel = $('#blockPick');
+  const c = state?.box?.clients.find((x) => x.mac === sel.value);
+  if (!c) return;
+  const name = c.name || (c.privateMac ? 'Appareil sans nom' : 'Inconnu');
+  const a = blockAction(c.mac, name, c.privateMac);
+  openConfirm({ title: a.label, text: a.confirm, okLabel: 'Bloquer', danger: true, run: () => postJson('/api/action', { type: a.type, params: a.params }) });
+});
+
+// Filtre de sites : ajout
+$('#urlForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const url = $('#urlInput').value.trim();
+  const name = $('#urlName').value.trim();
+  if (!url) return;
+  const f = state?.box?.urlFilter;
+  const effect = !f ? '' : !f.enabled
+    ? " Attention : le filtre de sites est désactivé sur la box, l'ajout n'aura d'effet qu'une fois le filtre activé (interface officielle)."
+    : f.mode === 'white'
+      ? ' La box est en mode liste blanche : ce site fera partie des seuls sites autorisés.'
+      : ' Plus aucun appareil du réseau ne pourra ouvrir ce site.';
+  openConfirm({
+    title: `Ajouter ${url} au filtre`,
+    text: `L'adresse « ${url} » sera ajoutée à la liste de la box${name ? ` sous le nom « ${name} »` : ''}.${effect} Vous pourrez la retirer d'un clic.`,
+    okLabel: 'Ajouter',
+    run: async () => {
+      const entry = await postJson('/api/action', { type: 'urlAdd', params: { url, name } });
+      $('#urlInput').value = '';
+      $('#urlName').value = '';
+      return entry;
+    },
+  });
 });
 
 // Rafraîchissement : toutes les 5 s quand la fenêtre est visible.

@@ -11,108 +11,258 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <img src="/icon.svg" alt="" width="36" height="36">
-      <div>
-        <h1>Box WiFi</h1>
-        <p id="model" class="muted">Connexion à la box…</p>
-      </div>
-    </div>
-    <div class="top-actions">
+<div class="app">
+  <!-- ============ Barre latérale ============ -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#/">
+      <img src="/icon.svg" alt="" width="34" height="34">
+      <span>
+        <strong>Box WiFi</strong>
+        <small id="model">Connexion à la box…</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <p class="nav-group">Réseau</p>
+      <a href="#/" data-page="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Vue d'ensemble</span>
+      </a>
+      <a href="#/diagnostic" data-page="diagnostic">
+        <svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        <span>Diagnostic</span><b class="badge-nav" id="navDiag"></b>
+      </a>
+      <a href="#/wifi" data-page="wifi">
+        <svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M6 12.8a9 9 0 0 1 12 0"/><path d="M9.5 16.5a4 4 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg>
+        <span>WiFi</span>
+      </a>
+      <a href="#/appareils" data-page="appareils">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M5 18h8"/><rect x="17" y="8" width="5" height="12" rx="1"/></svg>
+        <span>Appareils</span><b class="badge-nav" id="navDevices"></b>
+      </a>
+      <a href="#/box" data-page="box">
+        <svg viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="7" rx="2"/><path d="M7 15.5h.01M11 15.5h.01"/><path d="M8 12V8M16 12V5"/></svg>
+        <span>Box et répéteur</span>
+      </a>
+
+      <p class="nav-group">Contrôle</p>
+      <a href="#/blocages" data-page="blocages">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+        <span>Blocages</span><b class="badge-nav" id="navBlocked"></b>
+      </a>
+      <a href="#/sites" data-page="sites">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span>Filtre de sites</span><b class="badge-nav" id="navSites"></b>
+      </a>
+
+      <p class="nav-group">Outils</p>
+      <a href="#/mesures" data-page="mesures">
+        <svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>
+        <span>Mesures</span>
+      </a>
+      <a href="#/historique" data-page="historique">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Historique</span><b class="badge-nav" id="navHistory"></b>
+      </a>
+    </nav>
+
+    <div class="side-foot">
       <span id="live" class="live"><i></i><span id="updated">—</span></span>
-      <button id="refreshBtn" class="btn ghost" title="Relire la box maintenant">Actualiser</button>
-      <a id="officialLink" class="btn ghost" href="https://192.168.1.1/" target="_blank" rel="noopener">Interface officielle ↗</a>
+      <a id="officialLink" href="https://192.168.1.1/" target="_blank" rel="noopener">Interface officielle ↗</a>
     </div>
-  </header>
+  </aside>
 
-  <main>
-    <div id="banner" class="banner" hidden></div>
-
-    <section id="verdict" class="verdict skeleton">
+  <!-- ============ Contenu ============ -->
+  <div class="content">
+    <header class="topbar">
       <div>
-        <h2 id="verdictTitle">Analyse en cours…</h2>
-        <p id="verdictText" class="muted">Lecture de la box (la première fois prend une dizaine de secondes).</p>
+        <h1 id="pageTitle">Vue d'ensemble</h1>
+        <p id="pageSub" class="muted"></p>
       </div>
-    </section>
+      <button id="refreshBtn" class="btn ghost" title="Relire la box maintenant">Actualiser</button>
+    </header>
 
-    <section class="kpis" id="kpis">
-      <article class="kpi" id="kInternet"><h3>Internet</h3><div class="big">—</div><p class="muted"></p></article>
-      <article class="kpi" id="kSpeed">
-        <h3>Débit internet <span class="muted small">(depuis ce Mac)</span></h3>
-        <div class="big">—</div>
-        <p class="muted"></p>
-        <button id="speedBtn" class="btn small">Lancer un test</button>
-      </article>
-      <article class="kpi" id="kPingBox"><h3>Réponse de la box</h3><div class="big">—</div><svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"></svg><p class="muted"></p></article>
-      <article class="kpi" id="kPingNet"><h3>Réponse d'internet</h3><div class="big">—</div><svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"></svg><p class="muted"></p></article>
-      <article class="kpi" id="kBox"><h3>Box</h3><div class="meters"></div><p class="muted"></p></article>
-      <article class="kpi" id="kDevices"><h3>Appareils</h3><div class="big">—</div><div class="splitbar"></div><p class="muted"></p></article>
-    </section>
+    <main>
+      <div id="banner" class="banner" hidden></div>
 
-    <section class="card" id="diagCard">
-      <div class="card-head">
-        <h2>Diagnostic</h2>
-        <p class="muted">Ce qui ralentit votre réseau, du plus grave au moins grave, avec la façon de corriger.</p>
-      </div>
-      <ol id="findings" class="findings"></ol>
-      <details id="okFindings" class="okgroup" hidden><summary></summary><ul></ul></details>
-      <div id="historyBox" class="history" hidden>
-        <h3 class="sub">Modifications faites depuis ce tableau de bord</h3>
-        <ul id="history"></ul>
-      </div>
-    </section>
-
-    <section class="cols">
-      <article class="card" id="wifiCard">
-        <div class="card-head"><h2>WiFi</h2></div>
-        <div id="radios" class="radios"></div>
-        <h3 class="sub">Canaux 2,4 GHz autour de vous</h3>
-        <p class="muted small">Chaque arche est un réseau WiFi vu par ce Mac. Deux arches qui se recouvrent se gênent.</p>
-        <svg id="chanMap" class="chanmap" viewBox="0 0 560 150" role="img" aria-label="Carte des canaux 2,4 GHz"></svg>
-        <div id="chanLegend" class="legend"></div>
-      </article>
-      <article class="card" id="meshCard">
-        <div class="card-head"><h2>Réseau maillé</h2></div>
-        <div id="mesh" class="mesh"></div>
-        <h3 class="sub">Ports Ethernet de la box</h3>
-        <div id="ports" class="ports"></div>
-        <h3 class="sub">Box</h3>
-        <dl id="devInfo" class="kv"></dl>
-        <button id="rebootBtn" class="btn ghost small danger-text" type="button">Redémarrer la box…</button>
-      </article>
-    </section>
-
-    <section class="card" id="clientsCard">
-      <div class="card-head row">
-        <h2>Appareils connectés <span id="clientCount" class="muted"></span></h2>
-        <div class="chips" id="filters">
-          <button class="chip on" data-f="all">Tous</button>
-          <button class="chip" data-f="2.4">2,4 GHz</button>
-          <button class="chip" data-f="5">5 GHz</button>
-          <button class="chip" data-f="cable">Câble</button>
+      <!-- Vue d'ensemble -->
+      <section class="page" data-page="overview">
+        <div id="verdict" class="verdict skeleton">
+          <div>
+            <h2 id="verdictTitle">Analyse en cours…</h2>
+            <p id="verdictText" class="muted">Lecture de la box (la première fois prend une dizaine de secondes).</p>
+          </div>
         </div>
-      </div>
-      <div class="tablewrap">
-        <table class="clients">
-          <thead>
-            <tr>
-              <th>Appareil</th><th>Adresse IP</th><th>Connexion</th><th>Relié à</th>
-              <th>Signal</th><th>Vitesse du lien</th><th>Depuis</th><th>Accès internet</th>
-            </tr>
-          </thead>
-          <tbody id="clientRows"></tbody>
-        </table>
-      </div>
-      <div id="accessBox" class="access" hidden>
-        <h3 class="sub">Blocages enregistrés dans la box</h3>
-        <p class="muted small">Fiches du contrôle parental de la box (« Ban Internet Access »). Un appareil bloqué reste connecté au WiFi mais n'a plus internet.</p>
-        <ul id="access"></ul>
-      </div>
-    </section>
-  </main>
 
-  <footer class="muted small" id="footer"></footer>
+        <div class="kpis" id="kpis">
+          <article class="kpi" id="kInternet"><h3>Internet</h3><div class="big">—</div><p class="muted"></p></article>
+          <article class="kpi" id="kSpeed">
+            <h3>Débit internet <span class="muted small">(depuis ce Mac)</span></h3>
+            <div class="big">—</div>
+            <p class="muted"></p>
+            <button class="btn small" data-speedtest>Lancer un test</button>
+          </article>
+          <article class="kpi" id="kPingBox"><h3>Réponse de la box</h3><div class="big">—</div><svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"></svg><p class="muted"></p></article>
+          <article class="kpi" id="kPingNet"><h3>Réponse d'internet</h3><div class="big">—</div><svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"></svg><p class="muted"></p></article>
+          <article class="kpi" id="kBox"><h3>Box</h3><div class="meters"></div><p class="muted"></p></article>
+          <article class="kpi" id="kDevices"><h3>Appareils</h3><div class="big">—</div><div class="splitbar"></div><p class="muted"></p></article>
+        </div>
+
+        <div class="card">
+          <div class="card-head row">
+            <h2>À corriger en priorité</h2>
+            <a class="textlink" href="#/diagnostic">Tout le diagnostic →</a>
+          </div>
+          <ol id="topFindings" class="mini-findings"></ol>
+        </div>
+      </section>
+
+      <!-- Diagnostic -->
+      <section class="page" data-page="diagnostic" hidden>
+        <div class="card">
+          <ol id="findings" class="findings"></ol>
+          <details id="okFindings" class="okgroup" hidden><summary></summary><ul></ul></details>
+        </div>
+      </section>
+
+      <!-- WiFi -->
+      <section class="page" data-page="wifi" hidden>
+        <div class="card">
+          <div class="card-head"><h2>Radios et réseaux</h2></div>
+          <div id="radios" class="radios"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Canaux 2,4 GHz autour de vous</h2>
+            <p class="muted small">Chaque arche est un réseau WiFi vu par ce Mac. Deux arches qui se recouvrent se gênent.</p>
+          </div>
+          <svg id="chanMap" class="chanmap" viewBox="0 0 560 150" role="img" aria-label="Carte des canaux 2,4 GHz"></svg>
+          <div id="chanLegend" class="legend"></div>
+        </div>
+      </section>
+
+      <!-- Appareils -->
+      <section class="page" data-page="appareils" hidden>
+        <div class="card">
+          <div class="card-head row">
+            <h2>Appareils connectés <span id="clientCount" class="muted"></span></h2>
+            <div class="chips" id="filters">
+              <button class="chip on" data-f="all">Tous</button>
+              <button class="chip" data-f="2.4">2,4 GHz</button>
+              <button class="chip" data-f="5">5 GHz</button>
+              <button class="chip" data-f="cable">Câble</button>
+              <button class="chip" data-f="blocked">Bloqués</button>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table class="clients">
+              <thead>
+                <tr>
+                  <th>Appareil</th><th>Adresse IP</th><th>Connexion</th><th>Relié à</th>
+                  <th>Signal</th><th>Vitesse du lien</th><th>Depuis</th><th>Accès internet</th>
+                </tr>
+              </thead>
+              <tbody id="clientRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Box et répéteur -->
+      <section class="page" data-page="box" hidden>
+        <div class="cols">
+          <div class="card">
+            <div class="card-head"><h2>Réseau maillé</h2></div>
+            <div id="mesh" class="mesh"></div>
+            <h3 class="sub">Ports Ethernet de la box</h3>
+            <div id="ports" class="ports"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>La box</h2></div>
+            <dl id="devInfo" class="kv"></dl>
+            <button id="rebootBtn" class="btn ghost small danger-text" type="button">Redémarrer la box…</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Blocages -->
+      <section class="page" data-page="blocages" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>Bloquer un appareil connecté</h2>
+            <p class="muted small">L'appareil reste connecté au WiFi et au réseau local mais n'a plus internet, tous les jours et à toute heure.</p>
+          </div>
+          <div class="inline-form">
+            <select id="blockPick"></select>
+            <button id="blockPickBtn" class="btn danger" type="button">Bloquer…</button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="accessBox" class="access">
+            <div class="card-head">
+              <h2>Blocages enregistrés dans la box</h2>
+              <p class="muted small">Fiches du contrôle parental de la box (« Ban Internet Access »). Débloquer garde la fiche pour pouvoir rebloquer d'un clic.</p>
+            </div>
+            <ul id="access"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filtre de sites -->
+      <section class="page" data-page="sites" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>Ajouter un site</h2>
+            <p id="urlStatus" class="muted small"></p>
+          </div>
+          <form id="urlForm" class="inline-form" autocomplete="off">
+            <input id="urlInput" type="text" placeholder="adresse, ex. tiktok.com" maxlength="128" required>
+            <input id="urlName" type="text" placeholder="nom (facultatif, 10 caractères)" maxlength="10">
+            <button class="btn" type="submit">Ajouter…</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head row">
+            <h2>Sites de la liste <span id="urlCount" class="muted"></span></h2>
+          </div>
+          <ul id="urlList" class="url-list"></ul>
+        </div>
+      </section>
+
+      <!-- Mesures -->
+      <section class="page" data-page="mesures" hidden>
+        <div class="cols">
+          <div class="card">
+            <div class="card-head row">
+              <h2>Test de débit</h2>
+              <button class="btn small" data-speedtest>Lancer un test</button>
+            </div>
+            <div id="speedNow" class="speed-now"></div>
+            <h3 class="sub">Derniers tests</h3>
+            <ul id="speedHistory" class="speed-hist"></ul>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Temps de réponse</h2><p class="muted small">Mesuré toutes les 3 secondes depuis ce Mac (2 dernières minutes).</p></div>
+            <div class="lat" id="latBox"><h3>Box <span class="muted small">192.168.1.1</span></h3><svg class="spark big" viewBox="0 0 200 60" preserveAspectRatio="none"></svg><dl class="kv compact"></dl></div>
+            <div class="lat" id="latNet"><h3>Internet <span class="muted small">1.1.1.1</span></h3><svg class="spark big" viewBox="0 0 200 60" preserveAspectRatio="none"></svg><dl class="kv compact"></dl></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Historique -->
+      <section class="page" data-page="historique" hidden>
+        <div class="card">
+          <div id="historyBox" class="history">
+            <ul id="history"></ul>
+            <p id="historyEmpty" class="muted">Aucune modification faite depuis ce tableau de bord pour l'instant.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="muted small" id="footer"></footer>
+  </div>
+</div>
 
   <dialog id="confirmDlg" class="dlg">
     <form method="dialog">
