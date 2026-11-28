@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Box WiFi</title>
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/icon.svg" alt="" width="36" height="36">
+      <div>
+        <h1>Box WiFi</h1>
+        <p id="model" class="muted">Connexion à la box…</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="live" class="live"><i></i><span id="updated">—</span></span>
+      <button id="refreshBtn" class="btn ghost" title="Relire la box maintenant">Actualiser</button>
+      <a id="officialLink" class="btn ghost" href="https://192.168.1.1/" target="_blank" rel="noopener">Interface officielle ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="banner" class="banner" hidden></div>
+
+    <section id="verdict" class="verdict skeleton">
+      <div>
+        <h2 id="verdictTitle">Analyse en cours…</h2>
+        <p id="verdictText" class="muted">Lecture de la box (la première fois prend une dizaine de secondes).</p>
+      </div>
+    </section>
+
+    <section class="kpis" id="kpis">
+      <article class="kpi" id="kInternet"><h3>Internet</h3><div class="big">—</div><p class="muted"></p></article>
+      <article class="kpi" id="kSpeed">
+        <h3>Débit internet <span class="muted small">(depuis ce Mac)</span></h3>
+        <div class="big">—</div>
+        <p class="muted"></p>
+        <button id="speedBtn" class="btn small">Lancer un test</button>
+      </article>
+      <article class="kpi" id="kPingBox"><h3>Réponse de la box</h3><div class="big">—</div><svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"></svg><p class="muted"></p></article>
+      <article class="kpi" id="kPingNet"><h3>Réponse d'internet</h3><div class="big">—</div><svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"></svg><p class="muted"></p></article>
+      <article class="kpi" id="kBox"><h3>Box</h3><div class="meters"></div><p class="muted"></p></article>
+      <article class="kpi" id="kDevices"><h3>Appareils</h3><div class="big">—</div><div class="splitbar"></div><p class="muted"></p></article>
+    </section>
+
+    <section class="card" id="diagCard">
+      <div class="card-head">
+        <h2>Diagnostic</h2>
+        <p class="muted">Ce qui ralentit votre réseau, du plus grave au moins grave, avec la façon de corriger.</p>
+      </div>
+      <ol id="findings" class="findings"></ol>
+      <details id="okFindings" class="okgroup" hidden><summary></summary><ul></ul></details>
+      <div id="historyBox" class="history" hidden>
+        <h3 class="sub">Modifications faites depuis ce tableau de bord</h3>
+        <ul id="history"></ul>
+      </div>
+    </section>
+
+    <section class="cols">
+      <article class="card" id="wifiCard">
+        <div class="card-head"><h2>WiFi</h2></div>
+        <div id="radios" class="radios"></div>
+        <h3 class="sub">Canaux 2,4 GHz autour de vous</h3>
+        <p class="muted small">Chaque arche est un réseau WiFi vu par ce Mac. Deux arches qui se recouvrent se gênent.</p>
+        <svg id="chanMap" class="chanmap" viewBox="0 0 560 150" role="img" aria-label="Carte des canaux 2,4 GHz"></svg>
+        <div id="chanLegend" class="legend"></div>
+      </article>
+      <article class="card" id="meshCard">
+        <div class="card-head"><h2>Réseau maillé</h2></div>
+        <div id="mesh" class="mesh"></div>
+        <h3 class="sub">Ports Ethernet de la box</h3>
+        <div id="ports" class="ports"></div>
+        <h3 class="sub">Box</h3>
+        <dl id="devInfo" class="kv"></dl>
+        <button id="rebootBtn" class="btn ghost small danger-text" type="button">Redémarrer la box…</button>
+      </article>
+    </section>
+
+    <section class="card" id="clientsCard">
+      <div class="card-head row">
+        <h2>Appareils connectés <span id="clientCount" class="muted"></span></h2>
+        <div class="chips" id="filters">
+          <button class="chip on" data-f="all">Tous</button>
+          <button class="chip" data-f="2.4">2,4 GHz</button>
+          <button class="chip" data-f="5">5 GHz</button>
+          <button class="chip" data-f="cable">Câble</button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table class="clients">
+          <thead>
+            <tr>
+              <th>Appareil</th><th>Adresse IP</th><th>Connexion</th><th>Relié à</th>
+              <th>Signal</th><th>Vitesse du lien</th><th>Depuis</th><th>Accès internet</th>
+            </tr>
+          </thead>
+          <tbody id="clientRows"></tbody>
+        </table>
+      </div>
+      <div id="accessBox" class="access" hidden>
+        <h3 class="sub">Blocages enregistrés dans la box</h3>
+        <p class="muted small">Fiches du contrôle parental de la box (« Ban Internet Access »). Un appareil bloqué reste connecté au WiFi mais n'a plus internet.</p>
+        <ul id="access"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="muted small" id="footer"></footer>
+
+  <dialog id="confirmDlg" class="dlg">
+    <form method="dialog">
+      <h2 id="dlgTitle"></h2>
+      <p id="dlgText"></p>
+      <p id="dlgStatus" class="dlg-status" hidden></p>
+      <div class="dlg-actions">
+        <button id="dlgCancel" class="btn ghost" value="cancel">Annuler</button>
+        <button id="dlgOk" class="btn" value="ok">Appliquer</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

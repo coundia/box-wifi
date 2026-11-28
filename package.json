@@ -1,0 +1,12 @@
+{
+  "name": "box-wifi",
+  "version": "1.0.0",
+  "description": "Tableau de bord local et diagnostic WiFi pour box ZTE F680 (Livebox Fibre)",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=21" },
+  "scripts": {
+    "start": "node server.mjs --open",
+    "serve": "node server.mjs"
+  }
+}
