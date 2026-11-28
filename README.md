@@ -11,6 +11,7 @@ ouverte avec la box, relit les données en arrière-plan et la page s'affiche im
 
 Tout est détaillé dans [`docs/`](docs/README.md) : fonctionnalités, démarche, architecture,
 protocole de la box, diagnostic, modifications, sécurité, tests et ce qui reste à faire.
+Les fonctionnalités à venir sont décrites une par une dans [`prd/`](prd/README.md).
 
 ## Lancer
 

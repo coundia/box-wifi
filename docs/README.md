@@ -15,6 +15,7 @@ vérification et annulation.
 | [securite.md](securite.md) | Mots de passe, accès, données qui sortent du réseau |
 | [tests.md](tests.md) | Ce qui a été vérifié, comment, et ce qui ne l'est pas encore |
 | [reste-a-faire.md](reste-a-faire.md) | **Ce qui reste** : priorités, fonctions de la box à exposer, limites connues |
+| [../prd/README.md](../prd/README.md) | **PRD** des fonctionnalités à faire : un fichier par fonctionnalité, ordre conseillé, règles pour l'IA qui implémente |
 
 ## En bref
 

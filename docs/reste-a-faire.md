@@ -2,6 +2,10 @@
 
 Classé par priorité. Chaque point dit pourquoi, et où intervenir dans le code.
 
+Chaque fonctionnalité est détaillée dans un PRD prêt à implémenter : voir
+[`prd/README.md`](../prd/README.md) (un fichier par fonctionnalité, avec les règles communes pour
+l'IA qui implémente).
+
 ## Priorité 1 : terminer et sécuriser l'existant
 
 | Tâche | Pourquoi | Où |
